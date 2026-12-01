@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإدارة — تتبع مساهمات MAE 102</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #2563eb;
+
+      --paid-bg: #ecfdf5;
+      --paid-border: #4ade80;
+      --paid-text: #166534;
+      --paid-badge: #dcfce7;
+
+      --unpaid-bg: #fef2f2;
+      --unpaid-border: #fca5a5;
+      --unpaid-text: #991b1b;
+      --unpaid-badge: #fee2e2;
+
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 36px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* PIN Gate */
+    .pin-gate-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.1);
+      text-align: center;
+    }
+
+    .pin-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #eff6ff;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+
+    .pin-card h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .pin-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .pin-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pin-input {
+      width: 100%;
+      height: 48px;
+      text-align: center;
+      font-size: 1.25rem;
+      letter-spacing: 0.35em;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      direction: ltr;
+    }
+
+    .pin-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .pin-btn {
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pin-btn:hover { opacity: 0.92; }
+
+    .pin-error {
+      color: var(--unpaid-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .pin-back {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .back-link:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #f8fafc;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sync-dot.online { background: #4ade80; }
+    .sync-dot.local { background: #38bdf8; }
+    .sync-dot.saving { background: #facc15; }
+    .sync-dot.error { background: #f87171; }
+
+    .lock-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .header-sub {
+      font-size: 0.87rem;
+      color: #cbd5e1;
+    }
+
+    /* Live Math Cards */
+    .math-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .math-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .math-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .math-value {
+      font-size: 1.28rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ltr-num {
+      display: inline-block;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .math-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .math-card.plus {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .math-card.plus .math-value { color: #15803d; }
+
+    .math-card.minus {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .math-card.minus .math-value { color: #b91c1c; }
+
+    /* Live Action Banner */
+    .delta-banner {
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .delta-banner.added {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #14532d;
+    }
+
+    .delta-banner.removed {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #7f1d1d;
+    }
+
+    /* Controls Bar */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding-inline-start: 38px;
+      padding-inline-end: 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .clear-search {
+      position: absolute;
+      inset-inline-end: 8px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search.visible { display: flex; }
+
+    .clear-all-btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid #fca5a5;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .clear-all-btn:hover { background: #fee2e2; }
+
+    .filter-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .filter-btn {
+      height: 36px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Interactive Student Rows */
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .student-row:active { transform: scale(0.99); }
+
+    .student-row.paid {
+      background: var(--paid-bg);
+      border-color: var(--paid-border);
+    }
+
+    .student-row.unpaid {
+      background: var(--unpaid-bg);
+      border-color: var(--unpaid-border);
+    }
+
+    .student-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .pay-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .student-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .student-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: start;
+    }
+
+    .delta-pill {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .student-row.paid .delta-pill {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .student-row.unpaid .delta-pill {
+      background: #ffffff;
+      color: var(--unpaid-text);
+      border: 1px solid var(--unpaid-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 540px) {
+      .container { padding: 12px; }
+      .header { padding: 16px; }
+      .math-grid { grid-template-columns: 1fr 1fr; }
+      .math-card.expected { grid-column: span 2; }
+      .math-value { font-size: 1.2rem; }
+      .student-name { font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- بوابة رمز PIN -->
+  <div class="pin-gate-wrap" id="pinGate">
+    <div class="pin-card">
+      <div class="pin-icon" aria-hidden="true">🔒</div>
+      <h1>دخول الإدارة</h1>
+      <p>أدخل رمز PIN لإدارة مساهمات مجموعة MAE 102 (50 درهم لكل متدرب).</p>
+      <form class="pin-form" id="pinForm">
+        <input
+          type="password"
+          id="pinInput"
+          class="pin-input"
+          inputmode="numeric"
+          placeholder="••••"
+          autocomplete="off"
+          required
+        />
+        <div class="pin-error" id="pinError" role="alert"></div>
+        <button type="submit" class="pin-btn">فتح لوحة الإدارة</button>
+      </form>
+      <a href="index.html" class="pin-back">→ العودة إلى العرض العام</a>
+    </div>
+  </div>
+
+  <!-- لوحة الإدارة الرئيسية -->
+  <div class="container" id="adminApp" hidden>
+    <header class="header">
+      <div class="header-nav">
+        <a href="index.html" class="back-link">→ العرض العام</a>
+        <div class="header-right-actions">
+          <span class="sync-pill">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncText">جاهز</span>
+          </span>
+          <button type="button" id="lockBtn" class="lock-btn" title="قفل جلسة الإدارة">قفل</button>
+        </div>
+      </div>
+      <h1>MAE 102 — إدارة المساهمات المالية</h1>
+      <div class="header-sub">اضغط على أي سطر أو خانة لتأكيد أو إلغاء دفع 50 درهم</div>
+    </header>
+
+    <section class="math-grid" aria-label="الحسابات المباشرة للمساهمات">
+      <div class="math-card plus">
+        <div class="math-label">+المحصّل</div>
+        <div class="math-value"><span class="ltr-num" id="collectedValue">+0</span> درهم</div>
+        <div class="math-sub" id="paidRatioSub">0 / 21 مدفوع</div>
+      </div>
+
+      <div class="math-card minus">
+        <div class="math-label">-المتبقي غير المدفوع</div>
+        <div class="math-value"><span class="ltr-num" id="remainingValue">-1,050</span> درهم</div>
+        <div class="math-sub" id="unpaidCountSub">21 غير مدفوع</div>
+      </div>
+
+      <div class="math-card expected">
+        <div class="math-label">المجموع المتوقع</div>
+        <div class="math-value"><span class="ltr-num" id="expectedValue">1,050</span> درهم</div>
+        <div class="math-sub" id="feeSub">21 متدرب × 50 درهم</div>
+      </div>
+    </section>
+
+    <div class="delta-banner" id="deltaBanner" role="status" aria-live="polite">
+      <span id="deltaText">اضغط على اسم أي متدرب لتسجيل أو إلغاء مساهمة 50 درهم.</span>
+      <span id="deltaRunningTotal"></span>
+    </div>
+
+    <section class="controls" aria-label="أدوات التحكم">
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="ابحث باسم المتدرب..."
+            autocomplete="off"
+            aria-label="ابحث باسم المتدرب"
+          />
+          <button type="button" id="clearSearch" class="clear-search" aria-label="مسح البحث">×</button>
+        </div>
+        <button type="button" id="clearAllBtn" class="clear-all-btn">مسح الكل</button>
+      </div>
+
+      <div class="filter-group" role="group" aria-label="تصفية المتدربين">
+        <button type="button" class="filter-btn active" data-filter="all" id="filterAll">الكل (21)</button>
+        <button type="button" class="filter-btn" data-filter="paid" id="filterPaid">مدفوع (0)</button>
+        <button type="button" class="filter-btn" data-filter="unpaid" id="filterUnpaid">غير مدفوع (21)</button>
+      </div>
+    </section>
+
+    <main>
+      <ul class="student-list" id="studentList"></ul>
+      <div class="empty-state" id="emptyState" hidden>لا يوجد أي متدرب يطابق البحث أو التصفية.</div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * الإعدادات — عدّل هذه القيم لربط JSONBin.io أو تغيير رمز PIN والمبلغ
+     * =========================================================================
+     */
+    const CONFIG = {
+      BIN_ID: "",             // ضع معرف Bin ID من JSONBin.io للمزامنة السحابية بين الأجهزة
+      API_KEY: "",            // ضع مفتاح X-Master-Key أو Access Key من JSONBin.io
+      FEE: 50,                // مبلغ المساهمة لكل متدرب بالدرهم
+      ADMIN_PIN: "1234",      // غيّر رمز الدخول قبل مشاركة الرابط
+      STORAGE_KEY: "mae102_payments_v1",
+      SESSION_KEY: "mae102_admin_unlocked"
+    };
+
+    const FEE = CONFIG.FEE;
+
+    /**
+     * القائمة الكاملة للمتدربين حسب لائحة الحضور MAE102 2026-2027.
+     * حافظ على تطابق هذه القائمة مع ملف index.html عند الإضافة أو التعديل.
+     */
+    const STUDENTS = [
+      "EL AHMADI ZAKARIAE",
+      "AYOUB MOHAMMED REDA",
+      "BACHIRI NOUHAILA",
+      "BELLAHBIB ABDELOUHAB",
+      "BEN AMAR BILAL",
+      "BEN YACHRAK HAJAR",
+      "BENIYCH AZIZ",
+      "BOHDIDI ABDESLAM",
+      "CHAHBOUN ESSADEK",
+      "CHAKLAL AYOUB",
+      "ECH.CHAREF ZAKARIAE",
+      "EL AZZAOUI WALID",
+      "EL BOUZUIKI MAISSAE",
+      "EL FIZAZI FAOUZI",
+      "EL KATI EL YEMLAHI MOHAMED",
+      "ELGHAROUSS MOAD",
+      "EZZINE YOUSSEF",
+      "HASNAOUI AKRAM",
+      "LAGHMICH FIRDAWS",
+      "MAJIIT ALAE",
+      "TAHERI ZAKARIAE"
+    ];
+
+    // الحالة
+    let paidMap = {};
+    let searchQuery = "";
+    let activeFilter = "all";
+    let saveInFlight = false;
+    let pendingCloudSave = false;
+
+    // عناصر الواجهة
+    const el = {
+      pinGate: document.getElementById("pinGate"),
+      pinForm: document.getElementById("pinForm"),
+      pinInput: document.getElementById("pinInput"),
+      pinError: document.getElementById("pinError"),
+      adminApp: document.getElementById("adminApp"),
+      lockBtn: document.getElementById("lockBtn"),
+      syncDot: document.getElementById("syncDot"),
+      syncText: document.getElementById("syncText"),
+      collectedValue: document.getElementById("collectedValue"),
+      paidRatioSub: document.getElementById("paidRatioSub"),
+      remainingValue: document.getElementById("remainingValue"),
+      unpaidCountSub: document.getElementById("unpaidCountSub"),
+      expectedValue: document.getElementById("expectedValue"),
+      feeSub: document.getElementById("feeSub"),
+      deltaBanner: document.getElementById("deltaBanner"),
+      deltaText: document.getElementById("deltaText"),
+      deltaRunningTotal: document.getElementById("deltaRunningTotal"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearch: document.getElementById("clearSearch"),
+      clearAllBtn: document.getElementById("clearAllBtn"),
+      filterBtns: document.querySelectorAll(".filter-btn"),
+      filterAll: document.getElementById("filterAll"),
+      filterPaid: document.getElementById("filterPaid"),
+      filterUnpaid: document.getElementById("filterUnpaid"),
+      studentList: document.getElementById("studentList"),
+      emptyState: document.getElementById("emptyState")
+    };
+
+    function isCloudEnabled() {
+      return Boolean(CONFIG.BIN_ID && CONFIG.BIN_ID.trim() !== "");
+    }
+
+    function formatNum(amount) {
+      return amount.toLocaleString("en-US");
+    }
+
+    function formatDH(amount) {
+      return `${formatNum(amount)} درهم`;
+    }
+
+    function setSyncStatus(mode, label) {
+      el.syncDot.className = `sync-dot ${mode}`;
+      el.syncText.textContent = label;
+    }
+
+    function normalizeRecord(raw) {
+      const source = raw && typeof raw === "object"
+        ? (raw.paid && typeof raw.paid === "object" ? raw.paid : raw)
+        : {};
+      const cleaned = {};
+      for (const name of STUDENTS) {
+        cleaned[name] = Boolean(source[name]);
+      }
+      return cleaned;
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+        if (!raw) return {};
+        return normalizeRecord(JSON.parse(raw));
+      } catch (err) {
+        console.warn("Failed to parse localStorage:", err);
+        return {};
+      }
+    }
+
+    function saveToLocalStorage() {
+      const payload = {
+        paid: paidMap,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(payload));
+      return payload;
+    }
+
+    async function loadInitialState() {
+      paidMap = loadFromLocalStorage();
+      render();
+
+      if (!isCloudEnabled()) {
+        setSyncStatus("local", "وضع محلي");
+        return;
+      }
+
+      setSyncStatus("saving", "جاري التحميل...");
+      try {
+        const headers = {};
+        if (CONFIG.API_KEY && CONFIG.API_KEY.trim() !== "") {
+          headers["X-Master-Key"] = CONFIG.API_KEY.trim();
+        }
+        const res = await fetch(
+          `https://api.jsonbin.io/v3/b/${encodeURIComponent(CONFIG.BIN_ID.trim())}/latest`,
+          { method: "GET", headers, cache: "no-store" }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        paidMap = normalizeRecord(data.record || {});
+        saveToLocalStorage();
+        setSyncStatus("online", "متصل بالسحابة");
+        render();
+      } catch (err) {
+        console.error("Failed to load cloud state:", err);
+        setSyncStatus("error", "تعذّر التحميل السحابي");
+      }
+    }
+
+    async function persistState() {
+      saveToLocalStorage();
+
+      if (!isCloudEnabled()) {
+        setSyncStatus("local", "حُفظ محلياً");
+        return;
+      }
+
+      if (saveInFlight) {
+        pendingCloudSave = true;
+        return;
+      }
+
+      saveInFlight = true;
+      setSyncStatus("saving", "جاري الحفظ...");
+
+      try {
+        do {
+          pendingCloudSave = false;
+          const latestPayload = {
+            paid: paidMap,
+            updatedAt: new Date().toISOString()
+          };
+          localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(latestPayload));
+
+          const headers = {
+            "Content-Type": "application/json"
+          };
+          if (CONFIG.API_KEY && CONFIG.API_KEY.trim() !== "") {
+            headers["X-Master-Key"] = CONFIG.API_KEY.trim();
+          }
+
+          const res = await fetch(
+            `https://api.jsonbin.io/v3/b/${encodeURIComponent(CONFIG.BIN_ID.trim())}`,
+            {
+              method: "PUT",
+              headers,
+              body: JSON.stringify(latestPayload)
+            }
+          );
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        } while (pendingCloudSave);
+
+        setSyncStatus("online", "حُفظ في السحابة");
+      } catch (err) {
+        console.error("Cloud save error:", err);
+        setSyncStatus("error", "فشل الحفظ السحابي");
+      } finally {
+        saveInFlight = false;
+      }
+    }
+
+    function updateBanner(type, message) {
+      const paidCount = STUDENTS.reduce((acc, n) => acc + (paidMap[n] ? 1 : 0), 0);
+      el.deltaBanner.className = `delta-banner ${type || ""}`;
+      el.deltaText.textContent = message;
+      el.deltaRunningTotal.textContent = `المجموع: ${formatDH(paidCount * FEE)}`;
+    }
+
+    function toggleStudent(name) {
+      const nextPaid = !Boolean(paidMap[name]);
+      paidMap[name] = nextPaid;
+
+      if (nextPaid) {
+        updateBanner("added", `+${FEE} درهم أُضيفت لـ ${name}`);
+      } else {
+        updateBanner("removed", `-${FEE} درهم أُزيلت من ${name}`);
+      }
+
+      render();
+      persistState();
+    }
+
+    function render() {
+      const totalStudents = STUDENTS.length;
+      const paidCount = STUDENTS.reduce((acc, name) => acc + (paidMap[name] ? 1 : 0), 0);
+      const unpaidCount = totalStudents - paidCount;
+
+      const collectedDH = paidCount * FEE;
+      const remainingDH = unpaidCount * FEE;
+      const expectedDH = totalStudents * FEE;
+
+      el.collectedValue.textContent = `+${formatNum(collectedDH)}`;
+      el.paidRatioSub.textContent = `${paidCount} / ${totalStudents} مدفوع`;
+      el.remainingValue.textContent = remainingDH === 0 ? "0" : `-${formatNum(remainingDH)}`;
+      el.unpaidCountSub.textContent = `${unpaidCount} غير مدفوع`;
+      el.expectedValue.textContent = formatNum(expectedDH);
+      el.feeSub.textContent = `${totalStudents} متدرب × ${formatDH(FEE)}`;
+
+      el.filterAll.textContent = `الكل (${totalStudents})`;
+      el.filterPaid.textContent = `مدفوع (${paidCount})`;
+      el.filterUnpaid.textContent = `غير مدفوع (${unpaidCount})`;
+
+      const query = searchQuery.trim().toLowerCase();
+      const filtered = STUDENTS.map((name, idx) => ({
+        number: idx + 1,
+        name,
+        isPaid: Boolean(paidMap[name])
+      })).filter((item) => {
+        if (activeFilter === "paid" && !item.isPaid) return false;
+        if (activeFilter === "unpaid" && item.isPaid) return false;
+        if (query && !item.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      el.studentList.innerHTML = "";
+      if (filtered.length === 0) {
+        el.emptyState.hidden = false;
+        return;
+      }
+      el.emptyState.hidden = true;
+
+      const fragment = document.createDocumentFragment();
+      for (const student of filtered) {
+        const li = document.createElement("li");
+        li.className = `student-row ${student.isPaid ? "paid" : "unpaid"}`;
+        li.setAttribute("role", "button");
+        li.setAttribute("tabindex", "0");
+        li.setAttribute("aria-pressed", String(student.isPaid));
+
+        const left = document.createElement("div");
+        left.className = "student-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "pay-checkbox";
+        checkbox.checked = student.isPaid;
+        checkbox.setAttribute("aria-label", `تحديد ${student.name} كمدفوع`);
+        checkbox.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+        checkbox.addEventListener("change", () => {
+          toggleStudent(student.name);
+        });
+
+        const num = document.createElement("span");
+        num.className = "student-num";
+        num.textContent = String(student.number).padStart(2, "0");
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "student-name";
+        nameSpan.textContent = student.name;
+
+        left.appendChild(checkbox);
+        left.appendChild(num);
+        left.appendChild(nameSpan);
+
+        const pill = document.createElement("span");
+        pill.className = "delta-pill";
+        const signSpan = document.createElement("span");
+        signSpan.className = "ltr-num";
+        signSpan.textContent = student.isPaid ? `+${FEE}` : `-${FEE}`;
+        pill.appendChild(document.createTextNode(student.isPaid ? "✓ " : "✕ "));
+        pill.appendChild(signSpan);
+        pill.appendChild(document.createTextNode(" درهم"));
+
+        li.appendChild(left);
+        li.appendChild(pill);
+
+        li.addEventListener("click", () => {
+          toggleStudent(student.name);
+        });
+        li.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleStudent(student.name);
+          }
+        });
+
+        fragment.appendChild(li);
+      }
+
+      el.studentList.appendChild(fragment);
+    }
+
+    // بوابة رمز PIN
+    function unlockAdmin() {
+      sessionStorage.setItem(CONFIG.SESSION_KEY, "1");
+      el.pinGate.hidden = true;
+      el.adminApp.hidden = false;
+      loadInitialState();
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(CONFIG.SESSION_KEY);
+      el.adminApp.hidden = true;
+      el.pinGate.hidden = false;
+      el.pinInput.value = "";
+      el.pinError.textContent = "";
+      el.pinInput.focus();
+    }
+
+    el.pinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (el.pinInput.value.trim() === String(CONFIG.ADMIN_PIN)) {
+        el.pinError.textContent = "";
+        unlockAdmin();
+      } else {
+        el.pinError.textContent = "رمز PIN غير صحيح. حاول مرة أخرى.";
+        el.pinInput.select();
+      }
+    });
+
+    el.lockBtn.addEventListener("click", lockAdmin);
+
+    // أدوات التحكم
+    el.searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      el.clearSearch.classList.toggle("visible", searchQuery.length > 0);
+      render();
+    });
+
+    el.clearSearch.addEventListener("click", () => {
+      searchQuery = "";
+      el.searchInput.value = "";
+      el.clearSearch.classList.remove("visible");
+      el.searchInput.focus();
+      render();
+    });
+
+    el.filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        el.filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    el.clearAllBtn.addEventListener("click", () => {
+      const paidCount = STUDENTS.reduce((acc, name) => acc + (paidMap[name] ? 1 : 0), 0);
+      if (paidCount === 0) {
+        updateBanner("", "جميع المتدربين مسجّلون كغير دافعين بالفعل.");
+        return;
+      }
+
+      const ok = window.confirm(
+        `هل تريد إعادة تعيين جميع المساهمات المسجّلة (${paidCount} مساهمة = ${formatDH(paidCount * FEE)}) إلى غير مدفوع؟`
+      );
+      if (!ok) return;
+
+      const removedDH = paidCount * FEE;
+      paidMap = {};
+      updateBanner("removed", `تم مسح جميع المساهمات (-${formatDH(removedDH)})`);
+      render();
+      persistState();
+    });
+
+    // المزامنة بين التبويبات
+    window.addEventListener("storage", (e) => {
+      if (e.key === CONFIG.STORAGE_KEY && !el.adminApp.hidden) {
+        paidMap = loadFromLocalStorage();
+        render();
+      }
+    });
+
+    // فتح الجلسة تلقائياً إذا تم إدخال الرمز مسبقاً في نفس الجلسة
+    if (sessionStorage.getItem(CONFIG.SESSION_KEY) === "1") {
+      unlockAdmin();
+    }
+  </script>
+</body>
+</html>

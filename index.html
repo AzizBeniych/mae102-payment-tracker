@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAE 102 — تتبع المساهمات المالية (50 درهم)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #2563eb;
+
+      --paid-bg: #ecfdf5;
+      --paid-border: #86efac;
+      --paid-text: #166534;
+      --paid-badge: #dcfce7;
+
+      --unpaid-bg: #fef2f2;
+      --unpaid-border: #fecaca;
+      --unpaid-text: #991b1b;
+      --unpaid-badge: #fee2e2;
+
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 32px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .group-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #f8fafc;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.online { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25); }
+    .sync-dot.local { background: #38bdf8; }
+    .sync-dot.syncing { background: #facc15; }
+    .sync-dot.error { background: #f87171; }
+
+    .refresh-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+      transition: transform 0.2s ease, color 0.15s ease;
+    }
+
+    .refresh-btn:hover { color: #ffffff; }
+    .refresh-btn.spinning { transform: rotate(180deg); }
+
+    .header h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header-sub {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: center;
+    }
+
+    .readonly-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stat-card.collected .stat-value { color: var(--paid-text); }
+    .stat-card.remaining .stat-value { color: var(--unpaid-text); }
+
+    /* Progress Bar */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Search & Filter Controls */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 12px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding-inline-start: 38px;
+      padding-inline-end: 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .clear-search {
+      position: absolute;
+      inset-inline-end: 8px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      border-radius: 50%;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search.visible { display: flex; }
+
+    .filter-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .filter-btn {
+      height: 38px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .filter-btn.active[data-filter="paid"] {
+      background: var(--paid-text);
+      border-color: var(--paid-text);
+    }
+
+    .filter-btn.active[data-filter="unpaid"] {
+      background: var(--unpaid-text);
+      border-color: var(--unpaid-text);
+    }
+
+    /* Student List */
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease;
+    }
+
+    .student-row.paid {
+      background: var(--paid-bg);
+      border-color: var(--paid-border);
+    }
+
+    .student-row.unpaid {
+      background: var(--unpaid-bg);
+      border-color: var(--unpaid-border);
+    }
+
+    .student-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .student-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .student-row.paid .student-num {
+      background: var(--paid-badge);
+      color: var(--paid-text);
+    }
+
+    .student-row.unpaid .student-num {
+      background: var(--unpaid-badge);
+      color: var(--unpaid-text);
+    }
+
+    .student-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: start;
+    }
+
+    .status-badge {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .student-row.paid .status-badge {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .student-row.unpaid .status-badge {
+      background: #ffffff;
+      color: var(--unpaid-text);
+      border: 1px solid var(--unpaid-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+
+    .admin-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--primary);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      transition: opacity 0.15s ease;
+    }
+
+    .admin-link:hover { opacity: 0.9; }
+
+    /* Mobile tweaks */
+    @media (max-width: 540px) {
+      .container { padding: 12px; }
+      .header { padding: 16px; }
+      .header h1 { font-size: 1.15rem; }
+      .summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stat-card.remaining {
+        grid-column: span 2;
+      }
+      .stat-value { font-size: 1.25rem; }
+      .student-row { padding: 11px 12px; }
+      .student-name { font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-top">
+        <span class="group-tag">OFPPT طنجة • 2026–2027</span>
+        <span class="sync-pill" id="syncPill">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncText">جاري الاتصال...</span>
+          <button class="refresh-btn" id="refreshBtn" type="button" title="تحديث الآن" aria-label="تحديث المدفوعات">↻</button>
+        </span>
+      </div>
+      <h1>MAE 102 — مكون سياقة السيارات</h1>
+      <div class="header-sub">
+        <span>مساهمة المجموعة: <strong id="feeLabel">50 درهم</strong> / متدرب</span>
+        <span class="readonly-badge">عرض عام للقراءة فقط</span>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="ملخص المساهمات">
+      <div class="stat-card collected">
+        <div class="stat-label">إجمالي المحصّل</div>
+        <div class="stat-value" id="totalCollected">0 درهم</div>
+        <div class="stat-sub" id="expectedSub">من أصل 1,050 درهم متوقعة</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">عدد الدافعين</div>
+        <div class="stat-value" id="paidCount" dir="ltr">0 / 21</div>
+        <div class="stat-sub" id="unpaidCountSub">متبقي 21</div>
+      </div>
+
+      <div class="stat-card remaining">
+        <div class="stat-label">المتبقي للتحصيل</div>
+        <div class="stat-value" id="remainingAmount">1,050 درهم</div>
+        <div class="stat-sub" id="feePerPersonSub">50 درهم لكل شخص</div>
+      </div>
+    </section>
+
+    <section class="progress-card" aria-label="نسبة التحصيل">
+      <div class="progress-header">
+        <span>نسبة التقدّم</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="البحث والتصفية">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="ابحث باسم المتدرب..."
+          autocomplete="off"
+          aria-label="ابحث باسم المتدرب"
+        />
+        <button type="button" id="clearSearch" class="clear-search" aria-label="مسح البحث">×</button>
+      </div>
+      <div class="filter-group" role="group" aria-label="تصفية حسب حالة الدفع">
+        <button type="button" class="filter-btn active" data-filter="all" id="filterAll">الكل (21)</button>
+        <button type="button" class="filter-btn" data-filter="paid" id="filterPaid">مدفوع (0)</button>
+        <button type="button" class="filter-btn" data-filter="unpaid" id="filterUnpaid">غير مدفوع (21)</button>
+      </div>
+    </section>
+
+    <main>
+      <ul class="student-list" id="studentList" aria-live="polite"></ul>
+      <div class="empty-state" id="emptyState" hidden>لا يوجد أي متدرب يطابق البحث أو التصفية.</div>
+    </main>
+
+    <footer class="footer">
+      <span id="footerSyncInfo">يتم تحديث الحالة تلقائياً</span>
+      <a href="admin.html" class="admin-link">لوحة الإدارة ←</a>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * الإعدادات — عدّل هذه القيم لربط JSONBin.io أو تغيير مبلغ المساهمة
+     * =========================================================================
+     */
+    const CONFIG = {
+      BIN_ID: "",             // ضع معرف Bin ID من JSONBin.io للمزامنة السحابية بين الأجهزة
+      API_KEY: "",            // اختياري للـ Bin العام؛ مطلوب للـ Bin الخاص (Master أو Access Key)
+      FEE: 50,                // مبلغ المساهمة لكل متدرب بالدرهم
+      POLL_INTERVAL_MS: 8000, // مدة التحديث التلقائي بالميلي ثانية عند تفعيل السحابة
+      STORAGE_KEY: "mae102_payments_v1"
+    };
+
+    const FEE = CONFIG.FEE;
+
+    /**
+     * القائمة الكاملة للمتدربين حسب لائحة الحضور MAE102 2026-2027.
+     * يمكنك إضافة أو تعديل الأسماء هنا لاحقاً بسهولة.
+     */
+    const STUDENTS = [
+      "EL AHMADI ZAKARIAE",
+      "AYOUB MOHAMMED REDA",
+      "BACHIRI NOUHAILA",
+      "BELLAHBIB ABDELOUHAB",
+      "BEN AMAR BILAL",
+      "BEN YACHRAK HAJAR",
+      "BENIYCH AZIZ",
+      "BOHDIDI ABDESLAM",
+      "CHAHBOUN ESSADEK",
+      "CHAKLAL AYOUB",
+      "ECH.CHAREF ZAKARIAE",
+      "EL AZZAOUI WALID",
+      "EL BOUZUIKI MAISSAE",
+      "EL FIZAZI FAOUZI",
+      "EL KATI EL YEMLAHI MOHAMED",
+      "ELGHAROUSS MOAD",
+      "EZZINE YOUSSEF",
+      "HASNAOUI AKRAM",
+      "LAGHMICH FIRDAWS",
+      "MAJIIT ALAE",
+      "TAHERI ZAKARIAE"
+    ];
+
+    // حالة التطبيق
+    let paidMap = {};
+    let activeFilter = "all";
+    let searchQuery = "";
+    let lastUpdatedAt = null;
+    let isFetching = false;
+
+    // عناصر الصفحة
+    const el = {
+      syncDot: document.getElementById("syncDot"),
+      syncText: document.getElementById("syncText"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      feeLabel: document.getElementById("feeLabel"),
+      totalCollected: document.getElementById("totalCollected"),
+      expectedSub: document.getElementById("expectedSub"),
+      paidCount: document.getElementById("paidCount"),
+      unpaidCountSub: document.getElementById("unpaidCountSub"),
+      remainingAmount: document.getElementById("remainingAmount"),
+      feePerPersonSub: document.getElementById("feePerPersonSub"),
+      progressPercent: document.getElementById("progressPercent"),
+      progressFill: document.getElementById("progressFill"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearch: document.getElementById("clearSearch"),
+      filterBtns: document.querySelectorAll(".filter-btn"),
+      filterAll: document.getElementById("filterAll"),
+      filterPaid: document.getElementById("filterPaid"),
+      filterUnpaid: document.getElementById("filterUnpaid"),
+      studentList: document.getElementById("studentList"),
+      emptyState: document.getElementById("emptyState"),
+      footerSyncInfo: document.getElementById("footerSyncInfo")
+    };
+
+    function isCloudEnabled() {
+      return Boolean(CONFIG.BIN_ID && CONFIG.BIN_ID.trim() !== "");
+    }
+
+    function formatDH(amount) {
+      return `${amount.toLocaleString("en-US")} درهم`;
+    }
+
+    function formatTime(isoOrDate) {
+      const date = isoOrDate ? new Date(isoOrDate) : new Date();
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function setSyncStatus(mode, label, footerNote) {
+      el.syncDot.className = `sync-dot ${mode}`;
+      el.syncText.textContent = label;
+      if (footerNote) {
+        el.footerSyncInfo.textContent = footerNote;
+      }
+    }
+
+    function normalizeRecord(raw) {
+      const source = raw && typeof raw === "object"
+        ? (raw.paid && typeof raw.paid === "object" ? raw.paid : raw)
+        : {};
+      const cleaned = {};
+      for (const name of STUDENTS) {
+        cleaned[name] = Boolean(source[name]);
+      }
+      return cleaned;
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+        if (!raw) return { paid: {}, updatedAt: null };
+        const parsed = JSON.parse(raw);
+        return {
+          paid: normalizeRecord(parsed),
+          updatedAt: parsed.updatedAt || null
+        };
+      } catch (err) {
+        console.warn("Could not read localStorage:", err);
+        return { paid: {}, updatedAt: null };
+      }
+    }
+
+    function saveToLocalCache(paid, updatedAt) {
+      try {
+        localStorage.setItem(
+          CONFIG.STORAGE_KEY,
+          JSON.stringify({ paid, updatedAt: updatedAt || new Date().toISOString() })
+        );
+      } catch (err) {
+        console.warn("Could not write localStorage cache:", err);
+      }
+    }
+
+    async function fetchState() {
+      if (!isCloudEnabled()) {
+        const local = loadFromLocalStorage();
+        paidMap = local.paid;
+        lastUpdatedAt = local.updatedAt;
+        const timeStr = lastUpdatedAt ? ` • ${formatTime(lastUpdatedAt)}` : "";
+        setSyncStatus(
+          "local",
+          `وضع محلي${timeStr}`,
+          "المزامنة المحلية مفعّلة (أضف BIN_ID في CONFIG للمزامنة بين الأجهزة)"
+        );
+        render();
+        return;
+      }
+
+      if (isFetching) return;
+      isFetching = true;
+      el.refreshBtn.classList.add("spinning");
+      setSyncStatus("syncing", "جاري المزامنة...");
+
+      try {
+        const headers = {};
+        if (CONFIG.API_KEY && CONFIG.API_KEY.trim() !== "") {
+          headers["X-Master-Key"] = CONFIG.API_KEY.trim();
+        }
+
+        const response = await fetch(
+          `https://api.jsonbin.io/v3/b/${encodeURIComponent(CONFIG.BIN_ID.trim())}/latest`,
+          { method: "GET", headers, cache: "no-store" }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const record = data.record || {};
+        paidMap = normalizeRecord(record);
+        lastUpdatedAt = record.updatedAt || new Date().toISOString();
+        saveToLocalCache(paidMap, lastUpdatedAt);
+
+        const timeStr = formatTime(lastUpdatedAt);
+        setSyncStatus(
+          "online",
+          `محدّث سحابياً • ${timeStr}`,
+          `المزامنة السحابية مفعّلة • آخر فحص ${formatTime(new Date())}`
+        );
+        render();
+      } catch (err) {
+        console.error("Cloud fetch error:", err);
+        const cached = loadFromLocalStorage();
+        paidMap = cached.paid;
+        lastUpdatedAt = cached.updatedAt;
+        setSyncStatus(
+          "error",
+          "تعذّرت المزامنة (نسخة محفوظة)",
+          "تعذّر الاتصال بـ JSONBin.io — يتم عرض البيانات المحفوظة"
+        );
+        render();
+      } finally {
+        isFetching = false;
+        el.refreshBtn.classList.remove("spinning");
+      }
+    }
+
+    function render() {
+      const totalStudents = STUDENTS.length;
+      const paidTotalCount = STUDENTS.reduce((acc, name) => acc + (paidMap[name] ? 1 : 0), 0);
+      const unpaidTotalCount = totalStudents - paidTotalCount;
+
+      const collectedDH = paidTotalCount * FEE;
+      const expectedDH = totalStudents * FEE;
+      const remainingDH = unpaidTotalCount * FEE;
+      const pct = totalStudents > 0 ? Math.round((paidTotalCount / totalStudents) * 100) : 0;
+
+      // تحديث الملخص
+      el.feeLabel.textContent = formatDH(FEE);
+      el.totalCollected.textContent = formatDH(collectedDH);
+      el.expectedSub.textContent = `من أصل ${formatDH(expectedDH)} متوقعة`;
+      el.paidCount.textContent = `${paidTotalCount} / ${totalStudents}`;
+      el.unpaidCountSub.textContent = `متبقي ${unpaidTotalCount}`;
+      el.remainingAmount.textContent = formatDH(remainingDH);
+      el.feePerPersonSub.textContent = `${formatDH(FEE)} لكل شخص`;
+      el.progressPercent.textContent = `${pct}%`;
+      el.progressFill.style.width = `${pct}%`;
+
+      // تحديث أزرار التصفية
+      el.filterAll.textContent = `الكل (${totalStudents})`;
+      el.filterPaid.textContent = `مدفوع (${paidTotalCount})`;
+      el.filterUnpaid.textContent = `غير مدفوع (${unpaidTotalCount})`;
+
+      // تصفية القائمة
+      const query = searchQuery.trim().toLowerCase();
+      const filtered = STUDENTS.map((name, idx) => ({
+        number: idx + 1,
+        name,
+        isPaid: Boolean(paidMap[name])
+      })).filter((item) => {
+        if (activeFilter === "paid" && !item.isPaid) return false;
+        if (activeFilter === "unpaid" && item.isPaid) return false;
+        if (query && !item.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      el.studentList.innerHTML = "";
+      if (filtered.length === 0) {
+        el.emptyState.hidden = false;
+        return;
+      }
+      el.emptyState.hidden = true;
+
+      const fragment = document.createDocumentFragment();
+      for (const student of filtered) {
+        const li = document.createElement("li");
+        li.className = `student-row ${student.isPaid ? "paid" : "unpaid"}`;
+
+        const left = document.createElement("div");
+        left.className = "student-left";
+
+        const num = document.createElement("span");
+        num.className = "student-num";
+        num.textContent = String(student.number).padStart(2, "0");
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "student-name";
+        nameSpan.textContent = student.name;
+
+        left.appendChild(num);
+        left.appendChild(nameSpan);
+
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.textContent = student.isPaid ? `✓ مدفوع ${FEE} درهم` : "✕ غير مدفوع";
+
+        li.appendChild(left);
+        li.appendChild(badge);
+        fragment.appendChild(li);
+      }
+
+      el.studentList.appendChild(fragment);
+    }
+
+    // أحداث البحث والتصفية
+    el.searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      el.clearSearch.classList.toggle("visible", searchQuery.length > 0);
+      render();
+    });
+
+    el.clearSearch.addEventListener("click", () => {
+      searchQuery = "";
+      el.searchInput.value = "";
+      el.clearSearch.classList.remove("visible");
+      el.searchInput.focus();
+      render();
+    });
+
+    el.filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        el.filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    el.refreshBtn.addEventListener("click", () => {
+      fetchState();
+    });
+
+    // المزامنة الفورية بين التبويبات في الوضع المحلي
+    window.addEventListener("storage", (e) => {
+      if (e.key === CONFIG.STORAGE_KEY) {
+        const local = loadFromLocalStorage();
+        paidMap = local.paid;
+        lastUpdatedAt = local.updatedAt;
+        if (!isCloudEnabled()) {
+          const timeStr = lastUpdatedAt ? ` • ${formatTime(lastUpdatedAt)}` : "";
+          setSyncStatus("local", `وضع محلي${timeStr}`);
+        }
+        render();
+      }
+    });
+
+    // التحديث التلقائي في الوضع السحابي
+    fetchState();
+    if (isCloudEnabled()) {
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          fetchState();
+        }
+      }, CONFIG.POLL_INTERVAL_MS);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          fetchState();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
