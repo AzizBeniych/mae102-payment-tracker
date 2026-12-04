@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAE 102 — تتبع المساهمات المالية (50 درهم)</title>
+  <title>MAE 102 — تتبع المساهمات المالية (5 درهم)</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -480,7 +480,7 @@
       </div>
       <h1>MAE 102 — مكون سياقة السيارات</h1>
       <div class="header-sub">
-        <span>مساهمة المجموعة: <strong id="feeLabel">50 درهم</strong> / متدرب</span>
+        <span>مساهمة المجموعة: <strong id="feeLabel">5 درهم</strong> / متدرب</span>
         <span class="readonly-badge">عرض عام للقراءة فقط</span>
       </div>
     </header>
@@ -489,7 +489,7 @@
       <div class="stat-card collected">
         <div class="stat-label">إجمالي المحصّل</div>
         <div class="stat-value" id="totalCollected">0 درهم</div>
-        <div class="stat-sub" id="expectedSub">من أصل 1,050 درهم متوقعة</div>
+        <div class="stat-sub" id="expectedSub">من أصل 105 درهم متوقعة</div>
       </div>
 
       <div class="stat-card">
@@ -500,8 +500,8 @@
 
       <div class="stat-card remaining">
         <div class="stat-label">المتبقي للتحصيل</div>
-        <div class="stat-value" id="remainingAmount">1,050 درهم</div>
-        <div class="stat-sub" id="feePerPersonSub">50 درهم لكل شخص</div>
+        <div class="stat-value" id="remainingAmount">105 درهم</div>
+        <div class="stat-sub" id="feePerPersonSub">5 درهم لكل شخص</div>
       </div>
     </section>
 
@@ -555,9 +555,9 @@
     const CONFIG = {
       BIN_ID: "6b0f0cb89ae09061bb8fc41c",
       API_KEY: "$2a$10$E1MDXQFfrNih.o1I6dO1WO7dDaFmWulkyVE2txmW0mQgUchtmgDza",
-      FEE: 50,                // مبلغ المساهمة لكل متدرب بالدرهم
+      FEE: 5,                 // مبلغ المساهمة لكل متدرب بالدرهم
       POLL_INTERVAL_MS: 8000, // مدة التحديث التلقائي بالميلي ثانية عند تفعيل السحابة
-      STORAGE_KEY: "mae102_payments_v1"
+      STORAGE_KEY: "mae102_payments_v2"
     };
 
     const FEE = CONFIG.FEE;

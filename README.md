@@ -1,6 +1,6 @@
-# MAE 102 — Group Payment Tracker (50 DH)
+# MAE 102 — Group Payment Tracker (5 DH)
 
-A lightweight, mobile-first static web app for tracking the **50 DH per person** collection for **MAE 102 — Moniteur Auto-École, OFPPT Tanger (2026–2027)**. Built with zero dependencies so it runs directly on **GitHub Pages**.
+A lightweight, mobile-first static web app for tracking the **5 DH per person** collection for **MAE 102 — Moniteur Auto-École, OFPPT Tanger (2026–2027)**. Built with zero dependencies so it runs directly on **GitHub Pages**.
 
 ## Project Files
 
@@ -38,9 +38,9 @@ To make updates from your phone appear live on everyone else's phones:
      const CONFIG = {
        BIN_ID: "YOUR_BIN_ID_HERE",
        API_KEY: "", // Leave empty if the Bin is Public; paste Master/Access Key if Private
-       FEE: 50,
+       FEE: 5,
        POLL_INTERVAL_MS: 8000,
-       STORAGE_KEY: "mae102_payments_v1"
+       STORAGE_KEY: "mae102_payments_v2"
      };
      ```
    - In **`admin.html`**:
@@ -48,9 +48,9 @@ To make updates from your phone appear live on everyone else's phones:
      const CONFIG = {
        BIN_ID: "YOUR_BIN_ID_HERE",
        API_KEY: "YOUR_X_MASTER_KEY_HERE",
-       FEE: 50,
+       FEE: 5,
        ADMIN_PIN: "1234", // Change this to your own PIN
-       STORAGE_KEY: "mae102_payments_v1",
+       STORAGE_KEY: "mae102_payments_v2",
        SESSION_KEY: "mae102_admin_unlocked"
      };
      ```

@@ -548,7 +548,7 @@
     <div class="pin-card">
       <div class="pin-icon" aria-hidden="true">🔒</div>
       <h1>دخول الإدارة</h1>
-      <p>أدخل رمز PIN لإدارة مساهمات مجموعة MAE 102 (50 درهم لكل متدرب).</p>
+      <p>أدخل رمز PIN لإدارة مساهمات مجموعة MAE 102 (5 درهم لكل متدرب).</p>
       <form class="pin-form" id="pinForm">
         <input
           type="password"
@@ -580,7 +580,7 @@
         </div>
       </div>
       <h1>MAE 102 — إدارة المساهمات المالية</h1>
-      <div class="header-sub">اضغط على أي سطر أو خانة لتأكيد أو إلغاء دفع 50 درهم</div>
+      <div class="header-sub">اضغط على أي سطر أو خانة لتأكيد أو إلغاء دفع 5 درهم</div>
     </header>
 
     <section class="math-grid" aria-label="الحسابات المباشرة للمساهمات">
@@ -592,19 +592,19 @@
 
       <div class="math-card minus">
         <div class="math-label">-المتبقي غير المدفوع</div>
-        <div class="math-value"><span class="ltr-num" id="remainingValue">-1,050</span> درهم</div>
+        <div class="math-value"><span class="ltr-num" id="remainingValue">-105</span> درهم</div>
         <div class="math-sub" id="unpaidCountSub">21 غير مدفوع</div>
       </div>
 
       <div class="math-card expected">
         <div class="math-label">المجموع المتوقع</div>
-        <div class="math-value"><span class="ltr-num" id="expectedValue">1,050</span> درهم</div>
-        <div class="math-sub" id="feeSub">21 متدرب × 50 درهم</div>
+        <div class="math-value"><span class="ltr-num" id="expectedValue">105</span> درهم</div>
+        <div class="math-sub" id="feeSub">21 متدرب × 5 درهم</div>
       </div>
     </section>
 
     <div class="delta-banner" id="deltaBanner" role="status" aria-live="polite">
-      <span id="deltaText">اضغط على اسم أي متدرب لتسجيل أو إلغاء مساهمة 50 درهم.</span>
+      <span id="deltaText">اضغط على اسم أي متدرب لتسجيل أو إلغاء مساهمة 5 درهم.</span>
       <span id="deltaRunningTotal"></span>
     </div>
 
@@ -647,9 +647,9 @@
     const CONFIG = {
       BIN_ID: "6b0f0cb89ae09061bb8fc41c",
       API_KEY: "$2a$10$E1MDXQFfrNih.o1I6dO1WO7dDaFmWulkyVE2txmW0mQgUchtmgDza",
-      FEE: 50,                // مبلغ المساهمة لكل متدرب بالدرهم
+      FEE: 5,                 // مبلغ المساهمة لكل متدرب بالدرهم
       ADMIN_PIN: "1234",      // غيّر رمز الدخول قبل مشاركة الرابط
-      STORAGE_KEY: "mae102_payments_v1",
+      STORAGE_KEY: "mae102_payments_v2",
       SESSION_KEY: "mae102_admin_unlocked"
     };
 
